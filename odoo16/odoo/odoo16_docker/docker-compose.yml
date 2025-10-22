@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+  odoo:
+    image: odoo:16.0
+    container_name: odoo16_local
+    command: >
+      python3 /usr/bin/odoo
+      --db_host=host.docker.internal
+      --db_port=5432
+      --db_user=odoo
+      --db_password=odoo
+      --db-filter=^odoo16$
+      --addons-path=/mnt/odoo/addons,/mnt/odoo/odoo/addons,/mnt/extra-addons
+      --xmlrpc-interface=0.0.0.0
+      --xmlrpc-port=8069
+    environment:
+      - TZ=America/Santiago
+    ports:
+      - "8069:8069"
+    volumes:
+      # Tu repo/árbol local de Odoo montado dentro del contenedor
+      - ../:/mnt/odoo
+      # Tus addons custom
+      - ../addons:/mnt/extra-addons
+      # Persistencia del filestore, sesiones, logs, etc.
+      - odoo_data:/var/lib/odoo
+    restart: always
+
+volumes:
+  odoo_data:
